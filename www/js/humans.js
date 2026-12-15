@@ -371,9 +371,27 @@ export class Human {
       if (boxes.some((o) => o !== b && o.containsPoint(_c.set(p.x, p.y + 0.5, p.z)))) continue;
       const tall = b.max.y > p.y + 1.9;
       const score = Math.hypot(p.x - me.x, p.z - me.z) + (size.y > 8 ? 12 : 0);
-      if (score < bestS) { bestS = score; best = { pos: p.clone(), side: side.clone().multiplyScalar(sgn), tall }; }
+      if (score >= bestS) continue;
+      const out = side.clone().multiplyScalar(sgn);
+      const peek = this.peekDistance(p, out, tall);
+      if (peek == null) continue; // buradan hiç görünmez: oyuncu vuramaz
+      bestS = score; best = { pos: p.clone(), side: out, tall, peek };
     }
     return best;
+  }
+
+  // Siperden ne kadar yana çıkınca oyuncu başı ve gövdeyi görür? Hiç görmüyorsa null
+  peekDistance(pos, out, tall) {
+    const { world, eyeY } = this.game;
+    const eye = new THREE.Vector3(0, eyeY, 0), d = new THREE.Vector3(), ray = new THREE.Raycaster();
+    const clear = (k, h) => {
+      d.copy(pos).addScaledVector(out, k); d.y += h; d.sub(eye);
+      const len = d.length();
+      ray.set(eye, d.normalize()); ray.near = 2.5; ray.far = len - 0.2;
+      return !ray.intersectObjects(world.colliders, false).length;
+    };
+    for (const k of tall ? [1.5, 2.2, 3, 4] : [0]) if (clear(k, 1.6) && (!tall || clear(k, 0.9))) return k;
+    return null;
   }
 
   /* ---------------- GÜNCELLEME ---------------- */
@@ -449,7 +467,7 @@ export class Human {
         this.peekT -= dt;
         if (this.peekT <= 0) { this.peeking = !this.peeking; this.peekT = this.peeking ? rand(1.5, 2.6) : rand(2.5, 5); }
       }
-      const want = this.peeking && c.side && c.tall ? W1.copy(c.pos).addScaledVector(c.side, 1.5) : c.pos;
+      const want = this.peeking && c.side && c.tall ? W1.copy(c.pos).addScaledVector(c.side, c.peek) : c.pos;
       V.subVectors(want, g.position); V.y = 0;
       const d = V.length();
       if (d > 0.08) { g.position.addScaledVector(V.normalize(), Math.min(d, 2.2 * dt)); this.setAnim('walk', 0.2); this.actions.walk.timeScale = 1.2; }

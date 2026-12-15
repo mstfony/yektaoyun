@@ -294,7 +294,7 @@ export const MISSIONS = [
       w.rocks(60, { x0: -420, x1: 420, z0: -150, z1: -25 });
       w.building(-72, -228, 18, 14, 7, '#91734e');
       w.building(86, -177, 20, 16, 8, '#a18155');
-      for (const x of [-20, 20]) w.box(x, 0, -205, 1.2, 4, 1.2, '#d3b56e');
+      for (const x of [-20, 20]) w.box(x, 0, -213, 1.2, 4, 1.2, '#d3b56e');
       w.trees(20, { x0: -430, x1: 430, z0: -600, z1: -260 }, 'palm');
     },
     actors: [
@@ -339,7 +339,7 @@ export const MISSIONS = [
     build(w) {
       w.building(42, -220, 18, 18, 28, '#d8d0ba', 'window');
       w.box(42, 28, -220, 20, 1, 20, '#6c6256');
-      w.box(42, 31, -220, 12, 5, 12, '#e7d6a5');
+      w.box(42, 29, -220, 12, 7, 12, '#e7d6a5');
       w.box(42, 34, -220, 15, 0.8, 15, '#514e49');
       w.building(-48, -178, 28, 20, 9, '#858782');
       w.building(105, -286, 32, 24, 12, '#777d7e', 'glass');
@@ -351,7 +351,7 @@ export const MISSIONS = [
       w.trees(30, { x0: -400, x1: 400, z0: -600, z1: -60 }, 'round');
     },
     actors: [
-      { type: 'bomb', pos: [42, -220, 34.55] },
+      { type: 'bomb', pos: [42, -211.5, 29] },
       { type: 'enemy', path: [[8, -194], [30, -194]], speed: 0.9, wait: 3 },
       { type: 'enemy', pos: [75, -205], face: -0.2, static: true, act: 'binoc' },
       { type: 'enemy', pos: [-34, -166], face: 0.3, static: true, act: 'smoke' },
@@ -388,11 +388,13 @@ export const MISSIONS = [
     build(w) {
       const blocks = [[-70, -115, 30, 24, 22], [55, -125, 28, 24, 26], [-78, -208, 28, 28, 30], [72, -218, 28, 24, 22], [-20, -292, 34, 26, 36], [70, -310, 32, 28, 44], [-110, -320, 28, 28, 32], [0, -405, 38, 30, 50]];
       blocks.forEach(([x, z, ww, d, h], i) => w.building(x, z, ww, d, h, CITY[i % CITY.length], i % 2 ? 'glass' : 'window'));
+      // hedeflerin durduğu çatı
+      w.building(32, -299, 43, 22, 18, '#7d7468', 'window');
       for (const z of [-165, -258, -355]) {
         const road = new THREE.Mesh(new THREE.PlaneGeometry(600, 12), new THREE.MeshLambertMaterial({ color: '#383b40' }));
         road.rotation.x = -Math.PI / 2; road.position.set(0, 0.04, z); road.receiveShadow = true; w.root.add(road);
       }
-      w.box(32, 22, -300, 2, 2, 2, '#6b7073');
+      w.box(33, 18, -306, 2, 2, 2, '#6b7073');
       w.box(42, 0, -302, 1, 32, 1, '#555e62');
       w.box(42, 22, -302, 16, 0.45, 0.45, '#9ba3a4');
       const lamp = new THREE.PointLight('#ffad68', 520, 180, 2); lamp.position.set(34, 19, -300); w.root.add(lamp);
@@ -424,7 +426,7 @@ export const MISSIONS = [
       w.trees(35, { x0: -350, x1: 350, z0: -600, z1: -50, avoid: (x, z) => Math.abs(x) < 45 && z < -150 && z > -320 }, 'round');
     },
     actors: [
-      { type: 'bomb', pos: [12, -235, 0.55] },
+      { type: 'bomb', pos: [12, -231.5] },
       { type: 'enemy', path: [[-34, -185], [30, -185]], speed: 1.2, wait: 2 },
       { type: 'enemy', pos: [37, -248], face: 0.3, static: true, act: 'binoc' },
       { type: 'enemy', pos: [-48, -265], face: -0.2, static: true, act: 'smoke' },
@@ -438,19 +440,19 @@ export const MISSIONS = [
     objectives: [{ type: 'enemies', text: 'Hangar korumalarını etkisiz bırak' }, { type: 'boss', text: 'Komutanı durdur' }, { type: 'truck', text: 'Drone aracını durdur' }],
     build(w) {
       w.rocks(75, { x0: -420, x1: 420, z0: -520, z1: -260 });
-      w.building(28, -212, 54, 34, 18, '#59615f', 'window');
+      w.building(28, -232, 54, 34, 18, '#59615f', 'window');
       w.building(-82, -242, 24, 20, 10, '#68716c');
-      w.box(28, 18, -229, 56, 1, 2, '#42494a');
-      for (const x of [4, 52]) w.box(x, 0, -228, 1, 18, 1, '#555e5d');
-      w.box(28, 18, -228, 48, 0.45, 0.45, '#a6b0ae');
+      w.box(28, 18, -249, 56, 1, 2, '#42494a');
+      for (const x of [4, 52]) w.box(x, 0, -248, 1, 18, 1, '#555e5d');
+      w.box(28, 18, -248, 48, 0.45, 0.45, '#a6b0ae');
       for (const x of [-12, 68]) {
         const lamp = new THREE.PointLight('#ffc878', 300, 100, 2); lamp.position.set(x, 13, -210); w.root.add(lamp);
       }
-      w.trees(60, { x0: -420, x1: 420, z0: -650, z1: -50, avoid: (x, z) => Math.abs(x - 28) < 110 && z > -275 && z < -150 }, 'pine');
+      w.trees(60, { x0: -420, x1: 420, z0: -650, z1: -50, avoid: (x, z) => Math.abs(z + 205) < 9 || (Math.abs(x - 28) < 110 && z > -275 && z < -150) }, 'pine');
     },
     actors: [
       { type: 'truck', path: [[-280, -205], [280, -205]], speed: 6.5, delay: 4 },
-      { type: 'enemy', boss: true, pos: [35, -220, 18.55], face: 0.2, static: true, act: 'phone' },
+      { type: 'enemy', boss: true, pos: [35, -226, 18.55], face: 0.2, static: true, act: 'phone' },
       { type: 'enemy', pos: [3, -196], face: 0, static: true, act: 'binoc' },
       { type: 'enemy', path: [[48, -194], [78, -194]], speed: 1.0, wait: 2.5 },
       { type: 'enemy', pos: [-65, -222], face: -0.2, static: true, act: 'smoke' },
@@ -534,6 +536,8 @@ export const MISSIONS = [
     build(w) {
       const blocks = [[-65, -120, 28, 24, 20], [60, -130, 30, 24, 25], [-78, -210, 30, 28, 30], [72, -220, 26, 24, 22], [-20, -300, 34, 26, 38], [88, -310, 30, 26, 34], [-108, -330, 28, 28, 32]];
       blocks.forEach(([x, z, ww, d, h], i) => w.building(x, z, ww, d, h, CITY[i % CITY.length], i % 2 ? 'glass' : 'window'));
+      // hedeflerin durduğu çatı
+      w.building(35, -299, 48, 24, 18, '#8a7a66', 'window');
       for (const z of [-165, -255, -350]) {
         const road = new THREE.Mesh(new THREE.PlaneGeometry(520, 12), new THREE.MeshLambertMaterial({ color: '#393b40' }));
         road.rotation.x = -Math.PI / 2; road.position.set(0, 0.04, z); road.receiveShadow = true; w.root.add(road);
@@ -545,7 +549,7 @@ export const MISSIONS = [
     },
     actors: [
       { type: 'bomb', pos: [30, -300, 18.55] },
-      { type: 'enemy', boss: true, pos: [40, -302, 18.55], face: 0.2, static: true, act: 'phone' },
+      { type: 'enemy', boss: true, pos: [45, -302, 18.55], face: 0.2, static: true, act: 'phone' },
       { type: 'enemy', path: [[14, -291, 18.55], [25, -291, 18.55]], speed: 1, wait: 2 },
       { type: 'enemy', pos: [56, -307, 18.55], face: -0.2, static: true, act: 'binoc' },
       { type: 'enemy', path: [[-58, -260], [-22, -260]], speed: 1.1, wait: 2.5 },
@@ -561,7 +565,7 @@ export const MISSIONS = [
       w.building(-90, -210, 36, 28, 12, '#858985', 'window');
       w.building(120, -285, 42, 30, 16, '#777d7c', 'glass');
       w.box(24, 0, -240, 110, 3, 26, '#464b4d');
-      w.box(24, 4, -240, 76, 5, 17, '#596266');
+      w.box(24, 3, -240, 76, 6, 17, '#596266');
       w.box(12, 9, -240, 18, 6, 12, '#747a78');
       w.box(64, 0, -240, 1.2, 24, 1.2, '#555d60');
       w.box(64, 18, -240, 12, 0.45, 0.45, '#a6adac');
@@ -570,10 +574,10 @@ export const MISSIONS = [
       w.trees(40, { x0: -420, x1: 420, z0: -650, z1: -70 }, 'round');
     },
     actors: [
-      { type: 'bomb', pos: [50, -240, 9.55] },
-      { type: 'enemy', boss: true, pos: [34, -240, 8.55], face: 0.2, static: true, act: 'phone' },
-      { type: 'enemy', path: [[-5, -231], [18, -231]], speed: 1, wait: 2.5 },
-      { type: 'enemy', pos: [60, -232], face: -0.2, static: true, act: 'binoc' },
+      { type: 'bomb', pos: [50, -236, 9] },
+      { type: 'enemy', boss: true, pos: [34, -236, 9], face: 0.2, static: true, act: 'phone' },
+      { type: 'enemy', path: [[-5, -229.2, 3], [18, -229.2, 3]], speed: 1, wait: 2.5 },
+      { type: 'enemy', pos: [60, -229.2, 3], face: -0.2, static: true, act: 'binoc' },
       { type: 'enemy', pos: [-42, -175], face: 0.3, static: true, act: 'smoke' },
     ],
   },
