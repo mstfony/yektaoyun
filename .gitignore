@@ -1,0 +1,12 @@
+node_modules/
+deploy/out/
+.DS_Store
+DerivedData/
+xcuserdata/
+*.xcarchive
+*.ipa
+.env*
+*.p8
+*.p12
+*.mobileprovision
+.claude/settings.local.json

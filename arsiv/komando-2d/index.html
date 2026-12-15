@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Yekta Komando</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Baloo+2:wght@600;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<canvas id="c"></canvas>
+<div id="safe"></div>
+
+<!-- ANA MENÜ -->
+<div id="menu" class="screen active">
+  <div class="logo">
+    <div class="logo-top">YEKTA</div>
+    <div class="logo-main">KOMANDO</div>
+    <div class="logo-sub">Robot ordusuna karşı gizli görev</div>
+  </div>
+  <div class="story">Kötü <b>Dr. Vida</b>'nın robot ordusu şehirleri ele geçirdi! Rehineleri kurtar, robotları durdur, boss'ları yen!</div>
+  <div class="btnrow">
+    <button class="btn big" id="playBtn">▶ OYNA</button>
+  </div>
+  <div class="best" id="bestTxt"></div>
+  <div class="toggles">
+    <button class="chip" id="sndBtn"></button>
+    <button class="chip" id="aimBtn"></button>
+    <button class="chip" id="helpBtn">❓ Nasıl oynanır</button>
+  </div>
+</div>
+
+<!-- KAHRAMAN SEÇ -->
+<div id="heroes" class="screen">
+  <div class="title">KAHRAMANINI SEÇ</div>
+  <div class="cards" id="heroCards"></div>
+  <div class="btnrow"><button class="btn alt" data-back="menu">◀ Geri</button></div>
+</div>
+
+<!-- BÖLÜM SEÇ -->
+<div id="levels" class="screen">
+  <div class="title">GÖREV SEÇ</div>
+  <div class="cards" id="levelCards"></div>
+  <div class="btnrow"><button class="btn alt" data-back="heroes">◀ Geri</button></div>
+</div>
+
+<!-- GÖREV BRİFİNGİ -->
+<div id="brief" class="screen">
+  <div class="panel">
+    <div class="tag" id="briefNo"></div>
+    <div class="title" id="briefName"></div>
+    <div class="txt" id="briefTxt"></div>
+    <ul class="goals">
+      <li>🤖 3 dalga robotu yok et</li>
+      <li>🔒 Rehineleri kurtar (bonus puan)</li>
+      <li id="briefBoss"></li>
+    </ul>
+    <div class="btnrow"><button class="btn big" id="briefGo">GÖREVE BAŞLA!</button></div>
+  </div>
+</div>
+
+<!-- SONUÇ -->
+<div id="result" class="screen">
+  <div class="panel">
+    <div class="title" id="resTitle"></div>
+    <div class="stars" id="resStars"></div>
+    <div class="txt" id="resTxt"></div>
+    <div class="stats" id="resStats"></div>
+    <div class="btnrow" id="resBtns"></div>
+  </div>
+</div>
+
+<!-- DURAKLAT -->
+<div id="pause" class="screen">
+  <div class="panel">
+    <div class="title">MOLA</div>
+    <div class="btnrow col">
+      <button class="btn big" id="resumeBtn">▶ Devam Et</button>
+      <button class="btn alt" id="restartBtn">↻ Baştan Başla</button>
+      <button class="btn alt" id="quitBtn">⌂ Ana Menü</button>
+    </div>
+    <div class="toggles"><button class="chip" id="sndBtn2"></button><button class="chip" id="aimBtn2"></button></div>
+  </div>
+</div>
+
+<!-- YARDIM -->
+<div id="help" class="screen">
+  <div class="panel">
+    <div class="title">NASIL OYNANIR?</div>
+    <ul class="goals">
+      <li>👈 <b>Sol başparmak:</b> ekranın sol yarısında kaydır, asker yürüsün.</li>
+      <li>👉 <b>Sağ başparmak:</b> sağ yarıda kaydır, o yöne ateş etsin.</li>
+      <li>📦 <b>Sandıkları</b> vur: içinden silah ve can çıkar.</li>
+      <li>⭐ Aynı silahı tekrar alırsan <b>seviye atlar</b> (en fazla 3).</li>
+      <li>🔒 Kafeslere dokunup <b>rehineleri kurtar</b>.</li>
+      <li>🎯 Zor gelirse <b>Otomatik Nişan</b>'ı aç: sadece yürü, asker kendi ateş eder.</li>
+      <li>⌨️ Bilgisayarda: WASD ile yürü, fareyle nişan al ve tıkla.</li>
+    </ul>
+    <div class="btnrow"><button class="btn" data-back="menu">Anladım!</button></div>
+  </div>
+</div>
+
+<button id="pauseBtn" aria-label="Duraklat">❚❚</button>
+
+<script src="js/util.js"></script>
+<script src="js/data.js"></script>
+<script src="js/draw.js"></script>
+<script src="js/game.js"></script>
+<script src="js/ui.js"></script>
+</body>
+</html>

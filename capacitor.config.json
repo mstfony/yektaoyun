@@ -1,0 +1,12 @@
+{
+  "appId": "com.harezmi.yektakomando",
+  "appName": "Yekta Sniper",
+  "webDir": "www",
+  "backgroundColor": "#0d1109",
+  "ios": {
+    "scrollEnabled": false,
+    "contentInset": "never",
+    "backgroundColor": "#0d1109",
+    "preferredContentMode": "mobile"
+  }
+}
