@@ -549,7 +549,7 @@ function finish() {
     Store.set('progress', prog);
   }
   const last = game.index === MISSIONS.length - 1;
-  $('resTitle').textContent = r.win ? (last ? 'ŞEHİR KURTULDU!' : 'BÖLÜM TAMAMLANDI') : 'GÖREV BAŞARISIZ';
+  $('resTitle').textContent = r.win ? (last ? (M.id === 'bomb' ? 'ŞEHİR KURTULDU!' : 'OPERASYON TAMAMLANDI') : 'BÖLÜM TAMAMLANDI') : 'GÖREV BAŞARISIZ';
   $('resStars').innerHTML = [0, 1, 2].map((i) => `<span class="${i < stars ? '' : 'off'}">★</span>`).join('');
   $('resStars').style.display = r.win ? '' : 'none';
   $('resTxt').textContent = r.win ? (last ? 'Akrep Operasyonu tamamlandı. ' + heroName() + ', sen gerçek bir kahramansın!' : 'Temiz iş. Sıradaki bölüm açıldı.') : r.reason + (game.story ? '  ' + fillName(game.story.fail, heroName()) : '');
@@ -1008,6 +1008,8 @@ function refreshMenu() {
 
 function missionList() {
   const prog = Store.get('progress', { unlocked: 0, stars: {} });
+  prog.unlocked = MISSIONS.length - 1;
+  Store.set('progress', prog);
   const box = $('missionList');
   box.innerHTML = '';
   MISSIONS.forEach((M, i) => {

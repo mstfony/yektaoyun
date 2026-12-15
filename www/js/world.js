@@ -82,6 +82,8 @@ export const THEMES = {
   mountain: { skyTop: '#4f7db5', skyHor: '#d6e2ec', sun: '#fffaf0', sunI: 2.6, hemi: 1.2, ground: '#6f7a5a', ground2: '#9aa0a0', hill: 160, fogFar: 1800, snowcap: true },
   desert:   { skyTop: '#7aa6d6', skyHor: '#f0dcb4', sun: '#fff0cc', sunI: 3.0, hemi: 1.0, ground: '#d2b27a', ground2: '#c49d62', hill: 55, fogFar: 1700 },
   city:     { skyTop: '#2c3e66', skyHor: '#f0a46a', sun: '#ffb070', sunI: 2.0, hemi: 0.8, ground: '#5d6066', ground2: '#6c6f75', hill: 20, fogFar: 1300, dusk: true },
+  pool:     { skyTop: '#5d92c6', skyHor: '#dce8eb', sun: '#fff3da', sunI: 2.5, hemi: 1.05, ground: '#9b9d91', ground2: '#b4b2a1', hill: 24, fogFar: 1450 },
+  night:    { skyTop: '#1b2a43', skyHor: '#8493a3', sun: '#ffd1a3', sunI: 1.8, hemi: 1.15, ground: '#687267', ground2: '#858477', hill: 48, fogFar: 1400 },
 };
 
 export class World {
@@ -317,9 +319,14 @@ export class World {
 
   update(t) {
     if (this.water) this.water.position.y = -0.8 + Math.sin(t * 0.6) * 0.08;
+    if (this.poolWater?.material.map) {
+      this.poolWater.material.map.offset.x = (t * 0.012) % 1;
+      this.poolWater.material.map.offset.y = (t * 0.004) % 1;
+    }
   }
 
   dispose() {
+    if (this.poolWater?.material.map) this.poolWater.material.map.dispose();
     this.scene.remove(this.root);
     this.root.traverse((o) => {
       if (o.geometry) o.geometry.dispose();

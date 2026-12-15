@@ -200,6 +200,18 @@ export class Human {
     g.position.copy(this.path[0]);
     g.rotation.y = spec.face ?? 0;
     this.baseY = g.position.y;
+    this.emerge = spec.emerge ? {
+      delay: spec.emerge.delay ?? 0,
+      duration: spec.emerge.duration ?? 1.8,
+      depth: spec.emerge.depth ?? 2.2,
+      elapsed: 0,
+      done: false,
+      splashed: false,
+    } : null;
+    if (this.emerge) {
+      g.position.y -= this.emerge.depth;
+      g.visible = this.emerge.delay <= 0;
+    }
     this.speed = spec.speed ?? 1.3;
     this.wait = rand(0.5, spec.wait ?? 3);
     this.state = hostage ? 'hostage' : this.path.length > 1 && !spec.static ? 'walk' : 'idle';
@@ -368,6 +380,27 @@ export class Human {
   update(dt) {
     this.t += dt;
     if (!this.alive) { this.updateFall(dt); return; }
+    if (this.emerge && !this.emerge.done && this.game.state === 'play') {
+      const e = this.emerge;
+      if (e.delay > 0) {
+        e.delay -= dt;
+        if (e.delay > 0) return;
+        this.group.visible = true;
+      }
+      if (!e.splashed) {
+        e.splashed = true;
+        const surface = new THREE.Vector3(this.group.position.x, -0.08, this.group.position.z);
+        for (let i = 0; i < 7; i++) this.game.fx.sprite(surface, {
+          color: i % 2 ? '#b7f5f4' : '#5dc7d1', size: rand(0.18, 0.38), life: rand(0.35, 0.7),
+          vel: new THREE.Vector3(rand(-1.8, 1.8), rand(1.2, 3.5), rand(-1.8, 1.8)), grow: 1.3, opacity: 0.75,
+        });
+      }
+      e.elapsed += dt;
+      const p = clamp(e.elapsed / e.duration, 0, 1);
+      const eased = p * p * (3 - 2 * p);
+      this.group.position.y = this.baseY - e.depth * (1 - eased);
+      if (p >= 1) { e.done = true; this.group.position.y = this.baseY; }
+    }
     this.think(dt);
     this.mixer.update(dt);
     this.pose(dt);

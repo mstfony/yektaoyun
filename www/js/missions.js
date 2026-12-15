@@ -160,4 +160,421 @@ export const MISSIONS = [
       { type: 'civilian', path: [[-20, -368], [80, -368]], speed: 1.4, wait: 3 },
     ],
   },
+  {
+    id: 'pool', name: 'Havuz Baskını', theme: 'pool', perch: 20, perchStyle: 'roof',
+    time: 110, ammo: 8, wind: 0.8, seed: 107,
+    brief: 'AKREP ekibinin üç silahlı adamı eski eğitim tesisindeki havuza girdi. Su altından tek tek çıkıyorlar. Havuzdan kaçmalarına izin verme!',
+    tips: ['3 silahlı hedef', 'Hedefler havuzdan sırayla çıkıyor', 'Hafif rüzgâr'],
+    objectives: [{ type: 'enemies', text: 'Havuzdan çıkanları etkisiz bırak' }],
+    build(w) {
+      // Tesisin beton terası ve derin havuzu.
+      const deckMat = new THREE.MeshLambertMaterial({ color: '#b7b4a6' });
+      const deckSlab = (x, z, width, depth) => {
+        const deck = new THREE.Mesh(new THREE.PlaneGeometry(width, depth), deckMat);
+        deck.rotation.x = -Math.PI / 2;
+        deck.position.set(x, 0.04, z);
+        deck.receiveShadow = true;
+        w.root.add(deck);
+      };
+      // Havuzun içini açık bırak; beton döşeme yalnızca çevresinde olsun.
+      deckSlab(-36, -150, 28, 90);
+      deckSlab(36, -150, 28, 90);
+      deckSlab(0, -178.5, 44, 33);
+      deckSlab(0, -121.5, 44, 33);
+      w.box(0, -2.6, -150, 44, 0.7, 24, '#68777a');
+      for (const x of [-22, 22]) w.box(x, -2.6, -150, 1, 3.7, 24, '#d4d0c2');
+      for (const z of [-138, -162]) w.box(0, -2.6, z, 44, 3.7, 1, '#d4d0c2');
+      const waterCanvas = document.createElement('canvas');
+      waterCanvas.width = 512; waterCanvas.height = 256;
+      const waterInk = waterCanvas.getContext('2d');
+      const waterGradient = waterInk.createLinearGradient(0, 0, 512, 256);
+      waterGradient.addColorStop(0, '#54d2dc');
+      waterGradient.addColorStop(0.5, '#19a8c5');
+      waterGradient.addColorStop(1, '#1684a9');
+      waterInk.fillStyle = waterGradient;
+      waterInk.fillRect(0, 0, 512, 256);
+      for (let i = 0; i < 90; i++) {
+        const x = (i * 83) % 512, y = (i * 47) % 256;
+        waterInk.beginPath();
+        waterInk.ellipse(x, y, 8 + (i % 5) * 3, 1.5 + (i % 3), 0, 0, Math.PI * 2);
+        waterInk.strokeStyle = i % 3 ? 'rgba(220,255,255,.20)' : 'rgba(5,87,125,.16)';
+        waterInk.lineWidth = 1.5;
+        waterInk.stroke();
+      }
+      const waterTexture = new THREE.CanvasTexture(waterCanvas);
+      waterTexture.colorSpace = THREE.SRGBColorSpace;
+      waterTexture.wrapS = waterTexture.wrapT = THREE.RepeatWrapping;
+      waterTexture.repeat.set(1.5, 1);
+      const water = new THREE.Mesh(
+        new THREE.PlaneGeometry(42, 22),
+        new THREE.MeshPhongMaterial({ map: waterTexture, color: '#eaffff', specular: '#d5ffff', shininess: 110, side: THREE.DoubleSide }),
+      );
+      water.rotation.x = -Math.PI / 2;
+      water.position.set(0, 0.55, -150);
+      water.renderOrder = 2;
+      w.root.add(water);
+      w.poolWater = water;
+      // Havuz çevresindeki basit tesis ayrıntıları.
+      for (const x of [-34, 34]) {
+        w.box(x, 0, -150, 0.35, 2.5, 0.35, '#e5e0cf');
+        w.box(x, 2.35, -150, 0.8, 0.12, 0.8, '#f2d38a');
+      }
+      w.trees(32, { x0: -260, x1: 260, z0: -500, z1: -40, avoid: (x, z) => Math.abs(x) < 80 && z > -205 && z < -95 }, 'palm');
+    },
+    actors: [
+      { type: 'enemy', pos: [-12, -151, -0.35], face: 0, static: true, emerge: { delay: 1.2, duration: 2.0, depth: 2.5 } },
+      { type: 'enemy', pos: [0, -150, -0.35], face: 0, static: true, emerge: { delay: 4.2, duration: 2.0, depth: 2.5 } },
+      { type: 'enemy', pos: [12, -149, -0.35], face: 0, static: true, emerge: { delay: 7.2, duration: 2.0, depth: 2.5 } },
+    ],
+  },
+  {
+    id: 'relay', name: 'Karanlık Frekans', theme: 'night', perch: 26, perchStyle: 'roof',
+    time: 130, ammo: 10, wind: -1.6, seed: 131,
+    brief: 'Havuz ekibinin telsizinden dağdaki gizli rölenin koordinatları çıktı. Komutan orada yedek saldırı sinyalini hazırlıyor. Röleyi sustur, komutanı durdur ve korumaları etkisiz bırak!',
+    tips: ['2 muhafız ve 1 zırhlı komutan', 'Verici düzeneğini vur', 'Gece görüşü: dürbünü kullan'],
+    objectives: [
+      { type: 'enemies', text: 'Muhafızları etkisiz bırak' },
+      { type: 'boss', text: 'Komutanı durdur' },
+      { type: 'bomb', text: 'Verici düzeneğini sustur' },
+    ],
+    build(w) {
+      // Kayalık dağ üssü ve röle binası.
+      w.rocks(70, { x0: -420, x1: 420, z0: -680, z1: -360 });
+      w.rocks(26, { x0: -430, x1: -190, z0: -330, z1: -110 });
+      w.rocks(26, { x0: 190, x1: 430, z0: -330, z1: -110 });
+      w.building(45, -214, 26, 20, 8, '#4b5358', 'window');
+      w.building(-55, -178, 22, 18, 10, '#53575a', 'glass');
+      w.building(110, -285, 28, 22, 12, '#454b51', 'window');
+      // Çatı üstündeki yüksek verici direği ve yönlü anten.
+      w.box(72, 0, -210, 1.2, 38, 1.2, '#656d70');
+      w.box(72, 25, -210, 14, 0.35, 0.35, '#838b8c');
+      w.box(72, 12, -210, 8, 0.3, 0.3, '#838b8c');
+      for (const x of [67, 77]) w.box(x, 0, -210, 0.45, 29, 0.45, '#565d61');
+      const dish = new THREE.Mesh(new THREE.CircleGeometry(3.2, 28), new THREE.MeshLambertMaterial({ color: '#b9c1bd', side: THREE.DoubleSide }));
+      dish.position.set(71, 20, -208.8);
+      dish.rotation.y = -0.2;
+      w.root.add(dish);
+      // Çevre güvenlik duvarları ve giriş yolu.
+      for (const x of [-5, 95]) w.wall(x, -214, 1, 2.2, Math.PI / 2, '#70787a');
+      w.wall(45, -252, 100, 2.2, 0, '#70787a');
+      const road = new THREE.Mesh(new THREE.PlaneGeometry(180, 10), new THREE.MeshLambertMaterial({ color: '#292f35' }));
+      road.rotation.x = -Math.PI / 2;
+      road.position.set(20, 0.05, -185);
+      road.receiveShadow = true;
+      w.root.add(road);
+      // Sıcak güvenlik ışığı, uzaktan seçilen kırmızı verici lambaları.
+      const lamp = new THREE.PointLight('#ffc783', 520, 210, 2);
+      lamp.position.set(45, 18, -208);
+      w.root.add(lamp);
+      const beaconMat = new THREE.MeshBasicMaterial({ color: '#ff3428' });
+      for (const y of [27, 36]) {
+        const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.6, 10, 8), beaconMat);
+        beacon.position.set(72, y, -210);
+        w.root.add(beacon);
+      }
+      w.trees(55, { x0: -420, x1: 420, z0: -700, z1: -45, avoid: (x, z) => Math.abs(x - 45) < 115 && z > -275 && z < -135 }, 'pine');
+    },
+    actors: [
+      { type: 'bomb', pos: [43, -211, 8.55] },
+      { type: 'enemy', boss: true, pos: [49, -211, 8.55], face: 0.2, static: true, act: 'phone' },
+      { type: 'enemy', pos: [22, -198], face: 0.1, static: true, act: 'binoc' },
+      { type: 'enemy', path: [[61, -205], [76, -205]], speed: 1.1, wait: 2.5 },
+    ],
+  },
+  {
+    id: 'canyon', name: 'Kanyon Geçidi', theme: 'desert', perch: 12, perchStyle: 'rock',
+    time: 105, ammo: 9, wind: 2.2, seed: 149,
+    brief: 'AKREP’in kaçak silah kamyonu kanyon yolundan geçiyor. Kırmızı yakıt tankını vur ve yolu koruyan üç adamı etkisiz bırak.',
+    tips: ['3 nöbetçi ve hareketli kamyon', 'Kamyonun kırmızı tankını vur', 'Rüzgâr sağa esiyor'],
+    objectives: [{ type: 'truck', text: 'Silah kamyonunu durdur' }, { type: 'enemies', text: 'Nöbetçileri etkisiz bırak' }],
+    build(w) {
+      const road = new THREE.Mesh(new THREE.PlaneGeometry(900, 12), new THREE.MeshLambertMaterial({ color: '#786447' }));
+      road.rotation.x = -Math.PI / 2; road.position.set(0, 0.05, -205); road.receiveShadow = true; w.root.add(road);
+      w.rocks(100, { x0: -380, x1: 380, z0: -440, z1: -255 });
+      w.rocks(60, { x0: -420, x1: 420, z0: -150, z1: -25 });
+      w.building(-72, -228, 18, 14, 7, '#91734e');
+      w.building(86, -177, 20, 16, 8, '#a18155');
+      for (const x of [-20, 20]) w.box(x, 0, -205, 1.2, 4, 1.2, '#d3b56e');
+      w.trees(20, { x0: -430, x1: 430, z0: -600, z1: -260 }, 'palm');
+    },
+    actors: [
+      { type: 'truck', path: [[-300, -205], [300, -205]], speed: 7.5, delay: 2 },
+      { type: 'enemy', pos: [-22, -190], face: 0.2, static: true, act: 'binoc' },
+      { type: 'enemy', path: [[32, -220], [68, -220]], speed: 1.1, wait: 2 },
+      { type: 'enemy', pos: [105, -166], face: -0.3, static: true, act: 'smoke' },
+    ],
+  },
+  {
+    id: 'radar', name: 'Sessiz Radar', theme: 'night', perch: 24, perchStyle: 'rock',
+    time: 115, ammo: 9, wind: -1.1, seed: 163,
+    brief: 'Dağdaki radar istasyonu yeni dronlara koordinat gönderiyor. Verici kutusunu sustur ve istasyondaki üç nöbetçiyi indir.',
+    tips: ['3 nöbetçi', 'Verici kutusu çatıda', 'Dürbünde gece görüşü kullan'],
+    objectives: [{ type: 'enemies', text: 'Radar nöbetçilerini etkisiz bırak' }, { type: 'bomb', text: 'Radar vericisini sustur' }],
+    build(w) {
+      w.rocks(65, { x0: -350, x1: 350, z0: -520, z1: -300 });
+      w.building(28, -212, 38, 28, 12, '#424b51', 'window');
+      w.building(-74, -190, 25, 20, 9, '#535b5c');
+      w.box(58, 0, -213, 1.5, 34, 1.5, '#677276');
+      w.box(58, 24, -213, 15, 0.5, 0.5, '#a3abad');
+      w.box(58, 15, -213, 10, 0.4, 0.4, '#929b9e');
+      for (const x of [53, 63]) w.box(x, 0, -213, 0.45, 27, 0.45, '#555e61');
+      const glow = new THREE.PointLight('#ffb66b', 420, 180, 2); glow.position.set(30, 18, -210); w.root.add(glow);
+      const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.65, 10, 8), new THREE.MeshBasicMaterial({ color: '#ff3428' }));
+      beacon.position.set(58, 31, -213); w.root.add(beacon);
+      w.trees(42, { x0: -400, x1: 400, z0: -600, z1: -70, avoid: (x, z) => Math.abs(x - 28) < 110 && z > -280 && z < -140 }, 'pine');
+    },
+    actors: [
+      { type: 'bomb', pos: [30, -211, 12.55] },
+      { type: 'enemy', pos: [18, -196], face: 0, static: true, act: 'binoc' },
+      { type: 'enemy', path: [[62, -197], [87, -197]], speed: 1.15, wait: 2 },
+      { type: 'enemy', pos: [-55, -177], face: 0.4, static: true, act: 'smoke' },
+    ],
+  },
+  {
+    id: 'lighthouse', name: 'Fenerde Pusu', theme: 'port', perch: 22, perchStyle: 'roof',
+    time: 105, ammo: 8, wind: 2.8, seed: 179,
+    brief: 'AKREP’in ekibi kıyı fenerini gözetleme noktasına çevirdi. Fenerin tepesindeki sinyal bombasını ve üç silahlı adamı etkisiz hale getir.',
+    tips: ['3 silahlı hedef', 'Bombayı fenerin tepesinde ara', 'Kıyı rüzgârı güçlü'],
+    objectives: [{ type: 'enemies', text: 'Pusudaki adamları etkisiz bırak' }, { type: 'bomb', text: 'Sinyal bombasını durdur' }],
+    build(w) {
+      w.building(42, -220, 18, 18, 28, '#d8d0ba', 'window');
+      w.box(42, 28, -220, 20, 1, 20, '#6c6256');
+      w.box(42, 31, -220, 12, 5, 12, '#e7d6a5');
+      w.box(42, 34, -220, 15, 0.8, 15, '#514e49');
+      w.building(-48, -178, 28, 20, 9, '#858782');
+      w.building(105, -286, 32, 24, 12, '#777d7e', 'glass');
+      for (const z of [-170, -250]) {
+        const pier = new THREE.Mesh(new THREE.PlaneGeometry(90, 8), new THREE.MeshLambertMaterial({ color: '#77766e' }));
+        pier.rotation.x = -Math.PI / 2; pier.position.set(0, 0.05, z); pier.receiveShadow = true; w.root.add(pier);
+      }
+      w.box(-110, 0, -210, 3, 8, 3, '#826c4e');
+      w.trees(30, { x0: -400, x1: 400, z0: -600, z1: -60 }, 'round');
+    },
+    actors: [
+      { type: 'bomb', pos: [42, -220, 34.55] },
+      { type: 'enemy', path: [[8, -194], [30, -194]], speed: 0.9, wait: 3 },
+      { type: 'enemy', pos: [75, -205], face: -0.2, static: true, act: 'binoc' },
+      { type: 'enemy', pos: [-34, -166], face: 0.3, static: true, act: 'smoke' },
+    ],
+  },
+  {
+    id: 'snowdrone', name: 'Buz Hattı', theme: 'mountain', perch: 20, perchStyle: 'rock',
+    time: 125, ammo: 12, wind: -2.4, seed: 193, droneLimit: 55,
+    brief: 'Kar fırtınasında ilerleyen keşif dronları dağ üssünün konumunu arıyor. Beşini de yaklaşmadan düşür; hedefler zikzak çiziyor.',
+    tips: ['5 hareketli drone', 'Rüzgâr sola esiyor', 'Hedeflerin biraz önüne nişan al'],
+    objectives: [{ type: 'drones', text: 'Keşif dronlarını düşür' }],
+    build(w) {
+      w.rocks(95, { x0: -420, x1: 420, z0: -680, z1: -160 });
+      w.building(-45, -110, 22, 16, 7, '#66716d');
+      w.building(52, -130, 18, 14, 6, '#747c7a');
+      w.box(0, 0, -152, 1, 24, 1, '#929b9e');
+      w.box(-7, 0, -160, 10, 1, 10, '#bcc4c6');
+      w.trees(190, { x0: -600, x1: 600, z0: -850, z1: 40, avoid: (x, z) => Math.abs(x) < 85 && z > -210 && z < 30 }, 'pine');
+    },
+    actors: [
+      { type: 'drone', from: [-100, 62, -360], to: [-8, 22, -12], speed: 11, delay: 2, weaveAmp: 5 },
+      { type: 'drone', from: [120, 76, -420], to: [8, 24, -12], speed: 12, delay: 12, weaveAmp: 6 },
+      { type: 'drone', from: [-220, 48, -330], to: [-5, 20, -12], speed: 13, delay: 23, weaveAmp: 4 },
+      { type: 'drone', from: [240, 70, -390], to: [7, 25, -12], speed: 14, delay: 34, weaveAmp: 7 },
+      { type: 'drone', from: [0, 90, -470], to: [0, 28, -12], speed: 15, delay: 45, weaveAmp: 6 },
+    ],
+  },
+  {
+    id: 'finale', name: 'Son Sinyal', theme: 'city', perch: 30, perchStyle: 'roof',
+    time: 120, ammo: 10, wind: 1.7, seed: 211,
+    brief: 'AKREP’in yardımcısı şehir çatısındaki son vericiden kaçış ekibine sinyal yolluyor. Üç korumayı, zırhlı komutanı ve verici kutusunu etkisiz bırak.',
+    tips: ['3 koruma ve 1 zırhlı komutan', 'Komutanın başına nişan al', 'Verici kırmızı ışıkların yanında'],
+    objectives: [{ type: 'enemies', text: 'Korumaları etkisiz bırak' }, { type: 'boss', text: 'Zırhlı komutanı durdur' }, { type: 'bomb', text: 'Son sinyali kes' }],
+    build(w) {
+      const blocks = [[-70, -115, 30, 24, 22], [55, -125, 28, 24, 26], [-78, -208, 28, 28, 30], [72, -218, 28, 24, 22], [-20, -292, 34, 26, 36], [70, -310, 32, 28, 44], [-110, -320, 28, 28, 32], [0, -405, 38, 30, 50]];
+      blocks.forEach(([x, z, ww, d, h], i) => w.building(x, z, ww, d, h, CITY[i % CITY.length], i % 2 ? 'glass' : 'window'));
+      for (const z of [-165, -258, -355]) {
+        const road = new THREE.Mesh(new THREE.PlaneGeometry(600, 12), new THREE.MeshLambertMaterial({ color: '#383b40' }));
+        road.rotation.x = -Math.PI / 2; road.position.set(0, 0.04, z); road.receiveShadow = true; w.root.add(road);
+      }
+      w.box(32, 22, -300, 2, 2, 2, '#6b7073');
+      w.box(42, 0, -302, 1, 32, 1, '#555e62');
+      w.box(42, 22, -302, 16, 0.45, 0.45, '#9ba3a4');
+      const lamp = new THREE.PointLight('#ffad68', 520, 180, 2); lamp.position.set(34, 19, -300); w.root.add(lamp);
+      const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.65, 10, 8), new THREE.MeshBasicMaterial({ color: '#ff3328' }));
+      beacon.position.set(42, 29, -302); w.root.add(beacon);
+    },
+    actors: [
+      { type: 'bomb', pos: [30, -300, 18.55] },
+      { type: 'enemy', boss: true, pos: [38, -302, 18.55], face: 0.2, static: true, act: 'phone' },
+      { type: 'enemy', path: [[14, -291, 18.55], [27, -291, 18.55]], speed: 0.9, wait: 2 },
+      { type: 'enemy', pos: [52, -306, 18.55], face: -0.2, static: true, act: 'smoke' },
+      { type: 'enemy', path: [[-62, -262], [-24, -262]], speed: 1.1, wait: 2.5 },
+    ],
+  },
+  {
+    id: 'railway', name: 'Gece Treni', theme: 'port', perch: 18, perchStyle: 'roof',
+    time: 100, ammo: 9, wind: -1.8, seed: 227,
+    brief: 'AKREP’in silah kasaları yük trenine aktarılıyor. Ray kenarındaki üç nöbetçiyi etkisiz bırak ve kaçış sinyalini kes.',
+    tips: ['3 nöbetçi', 'Sinyal kutusu yük vagonunun yanında', 'Hareketli hedefleri takip et'],
+    objectives: [{ type: 'enemies', text: 'Nöbetçileri etkisiz bırak' }, { type: 'bomb', text: 'Kaçış sinyalini kes' }],
+    build(w) {
+      for (const x of [-8, 8]) w.box(x, 0, -215, 0.45, 0.35, 600, '#47494a');
+      for (let z = -500; z < 80; z += 12) w.box(0, 0, z, 18, 0.25, 0.6, '#655b4c');
+      for (const [x, z, color] of [[-12, -190, '#386b78'], [12, -235, '#8b4938'], [-12, -280, '#566d4d']]) w.container(x, z, 0, color);
+      w.building(-55, -205, 30, 22, 10, '#797d7b', 'window');
+      w.building(62, -275, 34, 24, 13, '#777c7d', 'glass');
+      w.box(3, 0, -180, 1, 8, 1, '#b84832');
+      w.box(3, 7, -180, 8, 0.5, 0.5, '#e0d7bd');
+      w.trees(35, { x0: -350, x1: 350, z0: -600, z1: -50, avoid: (x, z) => Math.abs(x) < 45 && z < -150 && z > -320 }, 'round');
+    },
+    actors: [
+      { type: 'bomb', pos: [12, -235, 0.55] },
+      { type: 'enemy', path: [[-34, -185], [30, -185]], speed: 1.2, wait: 2 },
+      { type: 'enemy', pos: [37, -248], face: 0.3, static: true, act: 'binoc' },
+      { type: 'enemy', pos: [-48, -265], face: -0.2, static: true, act: 'smoke' },
+    ],
+  },
+  {
+    id: 'hangar', name: 'Son Hangar', theme: 'mountain', perch: 24, perchStyle: 'rock',
+    time: 115, ammo: 10, wind: 1.3, seed: 239,
+    brief: 'AKREP’in kalan adamları dağ hangarında son drone grubunu hazırlıyor. Üç korumayı ve zırhlı komutanı etkisiz bırak, dronları taşıyan aracı durdur.',
+    tips: ['3 koruma ve 1 zırhlı komutan', 'Aracın kırmızı yakıt tankını vur', 'Komutanın başını hedefle'],
+    objectives: [{ type: 'enemies', text: 'Hangar korumalarını etkisiz bırak' }, { type: 'boss', text: 'Komutanı durdur' }, { type: 'truck', text: 'Drone aracını durdur' }],
+    build(w) {
+      w.rocks(75, { x0: -420, x1: 420, z0: -520, z1: -260 });
+      w.building(28, -212, 54, 34, 18, '#59615f', 'window');
+      w.building(-82, -242, 24, 20, 10, '#68716c');
+      w.box(28, 18, -229, 56, 1, 2, '#42494a');
+      for (const x of [4, 52]) w.box(x, 0, -228, 1, 18, 1, '#555e5d');
+      w.box(28, 18, -228, 48, 0.45, 0.45, '#a6b0ae');
+      for (const x of [-12, 68]) {
+        const lamp = new THREE.PointLight('#ffc878', 300, 100, 2); lamp.position.set(x, 13, -210); w.root.add(lamp);
+      }
+      w.trees(60, { x0: -420, x1: 420, z0: -650, z1: -50, avoid: (x, z) => Math.abs(x - 28) < 110 && z > -275 && z < -150 }, 'pine');
+    },
+    actors: [
+      { type: 'truck', path: [[-280, -205], [280, -205]], speed: 6.5, delay: 4 },
+      { type: 'enemy', boss: true, pos: [35, -220, 18.55], face: 0.2, static: true, act: 'phone' },
+      { type: 'enemy', pos: [3, -196], face: 0, static: true, act: 'binoc' },
+      { type: 'enemy', path: [[48, -194], [78, -194]], speed: 1.0, wait: 2.5 },
+      { type: 'enemy', pos: [-65, -222], face: -0.2, static: true, act: 'smoke' },
+    ],
+  },
+  {
+    id: 'jungle', name: 'Orman Hattı', theme: 'town', perch: 18, perchStyle: 'rock',
+    time: 110, ammo: 9, wind: 1.5, seed: 251,
+    brief: 'AKREP’in haberleşme ekibi orman içindeki eski istasyonda saklanıyor. Üç adamı etkisiz bırak ve yardım çağrısı yapan vericiyi sustur.',
+    tips: ['3 silahlı hedef', 'Verici kulübenin yanında', 'Ağaçların arasından görüş ara'],
+    objectives: [{ type: 'enemies', text: 'Ekibi etkisiz bırak' }, { type: 'bomb', text: 'Vericiyi sustur' }],
+    build(w) {
+      w.building(24, -205, 30, 24, 9, '#706450');
+      w.building(-78, -260, 22, 18, 7, '#756a56');
+      w.box(45, 0, -205, 1, 28, 1, '#555e5a');
+      w.box(45, 20, -205, 12, 0.45, 0.45, '#aab0a8');
+      w.box(45, 12, -205, 8, 0.35, 0.35, '#9ba39b');
+      w.trees(180, { x0: -330, x1: 330, z0: -570, z1: -45, avoid: (x, z) => Math.abs(x - 24) < 85 && z > -250 && z < -150 }, 'pine');
+      w.rocks(25, { x0: -300, x1: 300, z0: -480, z1: -300 });
+    },
+    actors: [
+      { type: 'bomb', pos: [28, -204, 9.55] },
+      { type: 'enemy', pos: [5, -184], face: 0.2, static: true, act: 'binoc' },
+      { type: 'enemy', path: [[40, -190], [70, -190]], speed: 1, wait: 2.5 },
+      { type: 'enemy', pos: [-58, -246], face: 0.4, static: true, act: 'smoke' },
+    ],
+  },
+  {
+    id: 'dam', name: 'Baraj Savunması', theme: 'mountain', perch: 22, perchStyle: 'rock',
+    time: 120, ammo: 12, wind: -2, seed: 263, droneLimit: 50,
+    brief: 'Dört saldırı dronu barajın kontrol merkezine yaklaşıyor. Herhangi biri hedefe ulaşmadan hepsini düşür.',
+    tips: ['4 hareketli drone', 'Rüzgâr sola itiyor', 'Dronlar alçalarak yaklaşıyor'],
+    objectives: [{ type: 'drones', text: 'Saldırı dronlarını düşür' }],
+    build(w) {
+      w.box(0, 0, -240, 180, 12, 18, '#737d80');
+      for (const x of [-65, -30, 30, 65]) w.box(x, 8, -228, 2, 18, 2, '#596267');
+      w.building(-38, -175, 28, 20, 12, '#596b71', 'window');
+      w.building(48, -180, 22, 18, 9, '#69777a');
+      w.box(0, 0, -205, 1, 25, 1, '#929b9e');
+      w.trees(75, { x0: -400, x1: 400, z0: -600, z1: -45, avoid: (x, z) => Math.abs(x) < 110 && z > -280 && z < -140 }, 'pine');
+      w.rocks(35, { x0: -400, x1: 400, z0: -520, z1: -300 });
+    },
+    actors: [
+      { type: 'drone', from: [-110, 58, -390], to: [-8, 22, -12], speed: 11, delay: 2, weaveAmp: 4 },
+      { type: 'drone', from: [140, 70, -420], to: [8, 25, -12], speed: 12, delay: 13, weaveAmp: 6 },
+      { type: 'drone', from: [-230, 48, -350], to: [-5, 20, -12], speed: 13, delay: 26, weaveAmp: 5 },
+      { type: 'drone', from: [220, 80, -450], to: [5, 26, -12], speed: 14, delay: 38, weaveAmp: 7 },
+    ],
+  },
+  {
+    id: 'refinery', name: 'Alev Hattı', theme: 'desert', perch: 16, perchStyle: 'rock',
+    time: 105, ammo: 9, wind: 2.6, seed: 277,
+    brief: 'AKREP’in yakıt kamyonu rafineriden kaçıyor. Kırmızı tankını vur, çevredeki üç korumayı da etkisiz hale getir.',
+    tips: ['Hareketli kamyon ve 3 koruma', 'Kırmızı yakıt tankı zayıf nokta', 'Rüzgâr kuvvetli'],
+    objectives: [{ type: 'truck', text: 'Yakıt kamyonunu durdur' }, { type: 'enemies', text: 'Korumaları etkisiz bırak' }],
+    build(w) {
+      const road = new THREE.Mesh(new THREE.PlaneGeometry(850, 10), new THREE.MeshLambertMaterial({ color: '#806c4c' }));
+      road.rotation.x = -Math.PI / 2; road.position.set(0, 0.05, -210); road.receiveShadow = true; w.root.add(road);
+      w.building(-58, -230, 28, 24, 14, '#8b795d');
+      w.building(82, -188, 34, 26, 16, '#77684e');
+      for (const [x, z, h] of [[-18, -250, 24], [18, -245, 18], [50, -255, 28]]) {
+        w.box(x, 0, z, 5, h, 5, '#746448');
+        w.box(x, h, z, 6, 0.6, 6, '#9a7c4d');
+      }
+      w.rocks(60, { x0: -430, x1: 430, z0: -520, z1: -300 });
+      w.trees(25, { x0: -450, x1: 450, z0: -650, z1: -270 }, 'palm');
+    },
+    actors: [
+      { type: 'truck', path: [[-320, -210], [320, -210]], speed: 8, delay: 2 },
+      { type: 'enemy', pos: [-25, -186], face: 0.2, static: true, act: 'smoke' },
+      { type: 'enemy', path: [[42, -232], [78, -232]], speed: 1.2, wait: 2 },
+      { type: 'enemy', pos: [110, -169], face: -0.3, static: true, act: 'binoc' },
+    ],
+  },
+  {
+    id: 'oldtown', name: 'Eski Şehir', theme: 'city', perch: 28, perchStyle: 'roof',
+    time: 115, ammo: 10, wind: -1.4, seed: 281,
+    brief: 'AKREP’in saha komutanı eski şehirdeki dar sokaklardan kaçmaya çalışıyor. Üç adamını, zırhlı komutanı ve çatıdaki sinyal kutusunu hedef al.',
+    tips: ['3 koruma ve zırhlı komutan', 'Komutanın başını hedefle', 'Sinyal kutusu çatı kenarında'],
+    objectives: [{ type: 'enemies', text: 'Korumaları etkisiz bırak' }, { type: 'boss', text: 'Komutanı durdur' }, { type: 'bomb', text: 'Sinyali kes' }],
+    build(w) {
+      const blocks = [[-65, -120, 28, 24, 20], [60, -130, 30, 24, 25], [-78, -210, 30, 28, 30], [72, -220, 26, 24, 22], [-20, -300, 34, 26, 38], [88, -310, 30, 26, 34], [-108, -330, 28, 28, 32]];
+      blocks.forEach(([x, z, ww, d, h], i) => w.building(x, z, ww, d, h, CITY[i % CITY.length], i % 2 ? 'glass' : 'window'));
+      for (const z of [-165, -255, -350]) {
+        const road = new THREE.Mesh(new THREE.PlaneGeometry(520, 12), new THREE.MeshLambertMaterial({ color: '#393b40' }));
+        road.rotation.x = -Math.PI / 2; road.position.set(0, 0.04, z); road.receiveShadow = true; w.root.add(road);
+      }
+      w.box(40, 0, -300, 1, 32, 1, '#565f62');
+      w.box(40, 22, -300, 16, 0.5, 0.5, '#9ca5a5');
+      const lamp = new THREE.PointLight('#ffa967', 430, 160, 2); lamp.position.set(32, 18, -298); w.root.add(lamp);
+      const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.6, 10, 8), new THREE.MeshBasicMaterial({ color: '#ff3328' })); beacon.position.set(40, 29, -300); w.root.add(beacon);
+    },
+    actors: [
+      { type: 'bomb', pos: [30, -300, 18.55] },
+      { type: 'enemy', boss: true, pos: [40, -302, 18.55], face: 0.2, static: true, act: 'phone' },
+      { type: 'enemy', path: [[14, -291, 18.55], [25, -291, 18.55]], speed: 1, wait: 2 },
+      { type: 'enemy', pos: [56, -307, 18.55], face: -0.2, static: true, act: 'binoc' },
+      { type: 'enemy', path: [[-58, -260], [-22, -260]], speed: 1.1, wait: 2.5 },
+    ],
+  },
+  {
+    id: 'harborfinal', name: 'Son Liman', theme: 'port', perch: 24, perchStyle: 'roof',
+    time: 120, ammo: 10, wind: 2, seed: 293,
+    brief: 'AKREP’in son silah gemisi limandan ayrılmak üzere. Sinyal bombasını devre dışı bırak, üç korumayı ve gemideki komutanı durdur.',
+    tips: ['3 koruma ve zırhlı komutan', 'Sinyal kutusu gemi güvertesinde', 'Komutan iki gövde atışı ister'],
+    objectives: [{ type: 'enemies', text: 'Korumaları etkisiz bırak' }, { type: 'boss', text: 'Gemi komutanını durdur' }, { type: 'bomb', text: 'Kaçış sinyalini kes' }],
+    build(w) {
+      w.building(-90, -210, 36, 28, 12, '#858985', 'window');
+      w.building(120, -285, 42, 30, 16, '#777d7c', 'glass');
+      w.box(24, 0, -240, 110, 3, 26, '#464b4d');
+      w.box(24, 4, -240, 76, 5, 17, '#596266');
+      w.box(12, 9, -240, 18, 6, 12, '#747a78');
+      w.box(64, 0, -240, 1.2, 24, 1.2, '#555d60');
+      w.box(64, 18, -240, 12, 0.45, 0.45, '#a6adac');
+      const deck = new THREE.Mesh(new THREE.PlaneGeometry(100, 8), new THREE.MeshLambertMaterial({ color: '#77766f' }));
+      deck.rotation.x = -Math.PI / 2; deck.position.set(-15, 0.04, -180); deck.receiveShadow = true; w.root.add(deck);
+      w.trees(40, { x0: -420, x1: 420, z0: -650, z1: -70 }, 'round');
+    },
+    actors: [
+      { type: 'bomb', pos: [50, -240, 9.55] },
+      { type: 'enemy', boss: true, pos: [34, -240, 8.55], face: 0.2, static: true, act: 'phone' },
+      { type: 'enemy', path: [[-5, -231], [18, -231]], speed: 1, wait: 2.5 },
+      { type: 'enemy', pos: [60, -232], face: -0.2, static: true, act: 'binoc' },
+      { type: 'enemy', pos: [-42, -175], face: 0.3, static: true, act: 'smoke' },
+    ],
+  },
 ];
