@@ -1008,7 +1008,11 @@ function refreshMenu() {
 
 function missionList() {
   const prog = Store.get('progress', { unlocked: 0, stars: {} });
-  prog.unlocked = MISSIONS.length - 1;
+  // Bölümler sırayla açılır. Eski sürüm tüm kilitleri açmış olsa bile
+  // tamamlanmamış ilk görevin ötesini açık bırakma.
+  let unlocked = 0;
+  while (unlocked < MISSIONS.length - 1 && prog.stars[MISSIONS[unlocked].id]) unlocked++;
+  prog.unlocked = unlocked;
   Store.set('progress', prog);
   const box = $('missionList');
   box.innerHTML = '';
