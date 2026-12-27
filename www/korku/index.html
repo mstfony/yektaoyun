@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#070a0c">
+  <title>Gece Nöbeti</title>
+  <link rel="stylesheet" href="./style.css?v=15">
+</head>
+<body>
+  <main id="game">
+    <canvas id="view" aria-label="Gece Nöbeti oyun alanı"></canvas>
+    <div class="vignette"></div>
+    <header class="hud">
+      <div class="brand"><span class="brand-mark">N</span><div><small>DEVLET HASTANESİ · GECE VARDİYASI</small><strong>03:17</strong></div></div>
+      <div class="objective"><small id="chapterHud">BÖLÜM 1 / 15</small><strong id="objective">3 sigortayı bul · çıkışa ulaş</strong></div>
+      <div class="meters"><div class="fuses"><span class="fuse-icon">ϟ</span><span id="fuseCount">0</span><small id="fuseTotal">/ 3</small></div><div class="battery"><span>FENER</span><div class="battery-track"><i id="batteryFill"></i></div></div></div>
+    </header>
+    <div class="crosshair"><i></i><i></i><i></i><i></i><b></b></div>
+    <div id="prompt" class="prompt"></div>
+    <div id="toast" class="toast"></div>
+    <div class="bottom-hint"><span>WASD</span> HAREKET <b>SHIFT</b> KOŞ <b>F</b> FENER <b>E</b> ETKİLEŞİM</div>
+    <div class="mobile-pad" aria-label="Dokunmatik kontroller">
+      <button data-key="KeyW" class="up">▲</button><button data-key="KeyA" class="left">◀</button>
+      <button data-key="KeyS" class="down">▼</button><button data-key="KeyD" class="right">▶</button>
+    </div>
+    <div class="mobile-actions"><button id="torchButton">☼ FENER</button><button id="useButton">E KULLAN</button></div>
+    <div id="lookZone" class="look-zone" aria-label="Bakış yönü kontrolü"><span>↔</span><small>SÜRÜKLE · BAK</small></div>
+    <section id="intro" class="overlay">
+      <div class="intro-card">
+        <div class="eyebrow"><span></span> <b id="chapterLabel">BÖLÜM 1 / 15 · KAYIP VARDİYA KAYDI</b></div>
+        <h1>GECE<br><em>NÖBETİ</em></h1>
+        <p>Hastanenin elektriği kesildi. Acil çıkış kilitli. Koridorlarda yalnız değilsin.</p>
+        <label class="chapter-picker"><span>BÖLÜM SEÇ</span><select id="chapterSelect" aria-label="Bölüm seç"></select></label>
+        <div class="mission-note"><span>01</span><div><b id="fuseGoal">ÜÇ SİGORTAYI BUL</b><small>Jeneratör odasının anahtarları</small></div></div>
+        <div class="mission-note"><span>02</span><div><b>ÇIKIŞA ULAŞ</b><small>Fenerin pilini idareli kullan</small></div></div>
+        <button id="start" class="start"><b id="startLabel">BÖLÜM 1'E BAŞLA</b><span>→</span></button>
+        <small class="controls-note">WASD ile yürü · Fareyle sürükleyip bak · F fener · E etkileşim · Shift koş</small>
+      </div>
+      <div class="intro-stamp">KAT 0<br>ACİL SERVİS</div>
+    </section>
+    <section id="ending" class="overlay hidden">
+      <div class="intro-card ending-card"><div class="eyebrow"><span></span> VARDİYA KAYDI KAPANDI</div><h2 id="endingTitle">ÇIKIŞ</h2><p id="endingText"></p><button id="restart" class="start"><b id="endButtonLabel">TEKRAR DENE</b><span id="endButtonIcon">↻</span></button></div>
+    </section>
+  </main>
+  <script type="module" src="./game.js?v=15"></script>
+</body>
+</html>
